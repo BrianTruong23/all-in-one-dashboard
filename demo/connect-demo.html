@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Connect Demo · Alter Biz HQ</title>
+<style>
+  /* Layout: single scrolling column, three labeled "ways", matching the
+     cream-and-navy dashboard. Tokens first, everything derives from them. */
+  :root {
+    --bg: #f7f3ea;
+    --panel: #fffdf7;
+    --ink: #1f2a4d;
+    --muted: #6b7190;
+    --line: #e7dfca;
+    --accent: #8a6a1f;      /* the gold "Open" button color */
+    --accent-soft: #f0e6cc;
+    --good: #2e7d4f;
+    --bad: #b3261e;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15182a; --panel: #1d2138; --ink: #e9ecf7; --muted: #9aa0c0;
+      --line: #2c3150; --accent: #d7b25a; --accent-soft: #2a2740;
+      --good: #6fd89a; --bad: #ff8a80; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); line-height: 1.5;
+    padding: 0 max(16px, env(safe-area-inset-left)) 64px;
+  }
+  header {
+    max-width: 1000px; margin: 0 auto; padding: 28px 0 8px;
+  }
+  header h1 { font-family: var(--serif); font-size: 1.9rem; margin: 0 0 4px; }
+  header p { color: var(--muted); margin: 0; max-width: 60ch; }
+  main { max-width: 1000px; margin: 0 auto; }
+  section { margin-top: 36px; }
+  .eyebrow {
+    display: inline-block; font-size: .72rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--accent); font-weight: 700;
+    background: var(--accent-soft); padding: 3px 9px; border-radius: 999px;
+  }
+  section h2 { font-family: var(--serif); font-size: 1.3rem; margin: 10px 0 4px; }
+  section > p.lead { color: var(--muted); margin: 0 0 16px; max-width: 72ch; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden; min-width: 0;
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--line);
+    font-weight: 600; font-size: .92rem;
+  }
+  .tag { font-size: .68rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-left: auto; }
+  .tag.good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .tag.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .frame-wrap { position: relative; height: 320px; background: var(--bg); }
+  .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .frame-note {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; color: var(--muted); font-size: .85rem; pointer-events: none;
+  }
+  .frame-note b { color: var(--bad); display: block; font-size: 1rem; margin-bottom: 6px; }
+
+  /* Way 2 — API data card */
+  .api-card { padding: 16px; }
+  .api-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .api-head img { width: 26px; height: 26px; border-radius: 6px; }
+  .api-head .sub { color: var(--muted); font-size: .8rem; }
+  .mail { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .mail .top { display: flex; justify-content: space-between; gap: 8px; }
+  .mail .from { font-weight: 600; font-size: .9rem; }
+  .mail .when { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+  .mail .subj { font-size: .86rem; }
+  .mail .prev { color: var(--muted); font-size: .8rem; }
+  .unread-dot { color: var(--accent); }
+  .api-foot { margin-top: 12px; font-size: .78rem; color: var(--muted); }
+  #gh-status { font-size: .82rem; color: var(--muted); }
+
+  /* Way 3 — favicon launcher cards */
+  .launch-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
+  }
+  a.launch {
+    display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; transition: transform .08s ease, border-color .12s ease, box-shadow .12s ease;
+    min-width: 0;
+  }
+  a.launch:hover { transform: translateY(-2px); border-color: var(--accent);
+    box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  a.launch img { width: 28px; height: 28px; border-radius: 6px; flex: none; background: #fff; }
+  a.launch .meta { min-width: 0; }
+  a.launch .name { font-weight: 600; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  a.launch .cat { color: var(--muted); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .compare { color: var(--muted); font-size: .82rem; margin: 0 0 14px; }
+  .oldlink { color: var(--accent); text-decoration: underline; }
+  footer { max-width: 1000px; margin: 40px auto 0; color: var(--muted); font-size: .8rem;
+    border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Connecting apps in the New dashboard</h1>
+  <p>A working side-by-side of the three approaches. Open this file in your browser — unlike inside the dashboard sandbox, iframes, favicons and live API calls all run here for real.</p>
+</header>
+
+<main>
+  <!-- WAY 1 -->
+  <section>
+    <span class="eyebrow">Way 1</span>
+    <h2>Embed the real app in an iframe</h2>
+    <p class="lead">You drop the service's own page into a box. It works only when the service permits embedding. Left: YouTube allows it and renders live. Right: LinkedIn sends a block header, so the browser refuses — this is what ~20 of your 27 tabs would do.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">🎥 Videos → YouTube <span class="tag good">Allowed</span></div>
+        <div class="frame-wrap">
+          <iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ" title="YouTube embed"
+            allow="encrypted-media" loading="lazy"></iframe>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">📣 Marketing → LinkedIn <span class="tag bad">Blocked</span></div>
+        <div class="frame-wrap">
+          <iframe src="https://www.linkedin.com/" title="LinkedIn embed (will be blocked)" loading="lazy"></iframe>
+          <div class="frame-note"><span><b>Refused to connect</b>LinkedIn sends X-Frame-Options / CSP so no site can embed it. The box stays blank.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAY 2 -->
+  <section>
+    <span class="eyebrow">Way 2</span>
+    <h2>Pull data through an API and render it yourself</h2>
+    <p class="lead">You don't show their website — you request their data and draw your own cards (this is exactly how your Calendar tab works). The left card is a mock of the Outlook panel you'd build. The right card is a <b>real, live API call</b> happening right now (GitHub's public API, no login needed) to prove the pattern fetches and renders genuinely.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">📧 Email → Outlook <span class="tag" style="color:var(--muted)">Mock UI</span></div>
+        <div class="api-card">
+          <div class="api-head">
+            <img src="https://www.google.com/s2/favicons?domain=outlook.com&sz=64" alt="" />
+            <div><div style="font-weight:600">Inbox</div><div class="sub">3 unread · what a real card looks like</div></div>
+          </div>
+          <div class="mail"><div class="top"><span class="from"><span class="unread-dot">●</span> National General</span><span class="when">9:41 AM</span></div><div class="subj">Your December auto policy statement</div><div class="prev">Your statement is ready to view…</div></div>
+          <div class="mail"><div class="top"><span class="from"><span class="unread-dot">●</span> QuickBooks</span><span class="when">8:02 AM</span></div><div class="subj">Invoice #1043 was paid</div><div class="prev">$2,400.00 received from…</div></div>
+          <div class="mail"><div class="top"><span class="from">Grants.gov</span><span class="when">Yest</span></div><div class="subj">New opportunity matches your profile</div><div class="prev">2 new grants posted in…</div></div>
+          <div class="api-foot">Needs: a Microsoft Azure OAuth app + Microsoft Graph. You build the card; the data is live.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">🔌 Live API example <span class="tag good">Real fetch</span></div>
+        <div class="api-card">
+          <div class="api-head">
+            <img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="" />
+            <div><div style="font-weight:600">GitHub · public API</div><div class="sub">fetched when this page loaded</div></div>
+          </div>
+          <div id="gh-status">Fetching live data…</div>
+          <div id="gh-data" hidden>
+            <div class="mail"><div class="top"><span class="from" id="gh-name"></span><span class="when" id="gh-stars"></span></div><div class="subj" id="gh-desc"></div><div class="prev" id="gh-lang"></div></div>
+          </div>
+          <div class="api-foot">Same mechanism Outlook/Drive/QuickBooks would use — request JSON, render your own UI.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAY 3 -->
+  <section>
+    <span class="eyebrow">Upgrade</span>
+    <h2>Favicon / preview launcher cards</h2>
+    <p class="lead">Every link stays a plain link, but shows the service's real logo and its category — turning the Directory into an app launcher. No login, works for all 31 links. Compare: your current text link looks like <a class="oldlink" href="https://quickbooks.intuit.com/">QuickBooks</a>, and below is the same links as cards.</p>
+    <p class="compare">Logos load live from Google's favicon service. Click any card to open the app.</p>
+    <div class="launch-grid" id="launch"></div>
+  </section>
+</main>
+
+<footer>
+  Demo for Alter Biz HQ · Way 1 iframe · Way 2 API · Way 3 launcher cards. Nothing here is wired into the app yet — tell me which to build in.
+</footer>
+
+<script>
+  // ---- Way 2: a genuinely live API call (GitHub public API is CORS-enabled) ----
+  fetch("https://api.github.com/repos/vercel/next.js")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      document.getElementById("gh-name").textContent = d.full_name;
+      document.getElementById("gh-stars").textContent = "★ " + d.stargazers_count.toLocaleString();
+      document.getElementById("gh-desc").textContent = d.description || "";
+      document.getElementById("gh-lang").textContent = (d.language || "") + " · " + d.open_issues_count.toLocaleString() + " open issues";
+      document.getElementById("gh-status").hidden = true;
+      document.getElementById("gh-data").hidden = false;
+    })
+    .catch(function () {
+      document.getElementById("gh-status").textContent = "Live fetch blocked (offline or network). The pattern still applies — this is where real data would land.";
+    });
+
+  // ---- Way 3: build launcher cards from the same links the dashboard uses ----
+  var links = [
+    ["Outlook", "Email", "outlook.live.com"],
+    ["QuickBooks", "Accounting", "quickbooks.intuit.com"],
+    ["LinkedIn", "Marketing / Websites", "linkedin.com"],
+    ["WhatsApp", "Sales & CRM", "web.whatsapp.com"],
+    ["Messenger", "Sales & CRM", "messenger.com"],
+    ["Google Drive", "Operations", "drive.google.com"],
+    ["MoneyGram", "Biz Partners", "moneygram.com"],
+    ["ADP", "Payroll & HR Team", "adp.com"],
+    ["National General", "Insurance", "nationalgeneral.com"],
+    ["Get Access", "Investors", "getaccess.com"],
+    ["WeFranch", "Franchise", "wefranch.com"],
+    ["CDTFA", "Taxes", "cdtfa.ca.gov"],
+    ["Amazon KDP", "Book", "kdp.amazon.com"],
+    ["YouTube", "Videos", "youtube.com"],
+    ["Google Docs", "Templates", "docs.google.com"],
+    ["Muse — muse.ai", "Research", "muse.ai"],
+    ["Kaiser", "Medical", "healthy.kaiserpermanente.org"],
+    ["Credit One", "Credit Cards", "creditonebank.com"],
+    ["OneMain", "Loans", "onemainfinancial.com"],
+    ["Wells Fargo", "Bank Accounts", "wellsfargo.com"],
+    ["Spectrum", "Bills", "spectrum.net"],
+    ["LegalShield", "Legal", "legalshield.com"],
+    ["Grants.gov", "Grants & Funding", "grants.gov"],
+    ["Public Storage", "Home", "publicstorage.com"],
+    ["National General", "Car", "nationalgeneral.com"],
+    ["Google Calendar", "Personal", "calendar.google.com"],
+    ["Slack", "Speaker", "slack.com"],
+    ["ChatGPT", "AI Links", "chatgpt.com"],
+    ["Claude", "AI Links", "claude.ai"],
+    ["Grok", "AI Links", "grok.com"]
+  ];
+  var frag = document.createDocumentFragment();
+  links.forEach(function (l) {
+    var a = document.createElement("a");
+    a.className = "launch";
+    a.href = "https://" + l[2];
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.innerHTML =
+      '<img loading="lazy" alt="" src="https://www.google.com/s2/favicons?domain=' + l[2] + '&sz=64" />' +
+      '<span class="meta"><span class="name">' + l[0] + '</span><span class="cat">' + l[1] + '</span></span>';
+    frag.appendChild(a);
+  });
+  document.getElementById("launch").appendChild(frag);
+</script>
+</body>
+</html>

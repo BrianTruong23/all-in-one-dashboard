@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "HOST=$(hostname -I | awk '{print $1}'); printf '\\n  \\033[32m\\342\\236\\234 Network (share this on your LAN):\\033[0m http://%s:3000\\n\\n' \"$HOST\"; next dev --hostname 0.0.0.0 --port 3000",
+    "dev": "HOST=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'); HOST=${HOST:-localhost}; printf '\\n  \\033[32m\\342\\236\\234 Network (share this on your LAN):\\033[0m http://%s:3000\\n\\n' \"$HOST\"; next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
