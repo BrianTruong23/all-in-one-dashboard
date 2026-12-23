@@ -1,0 +1,33 @@
+{
+  "name": "alter-biz-hq",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "HOST=$(hostname -I | awk '{print $1}'); printf '\\n  \\033[32m\\342\\236\\234 Network (share this on your LAN):\\033[0m http://%s:3000\\n\\n' \"$HOST\"; next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "format": "prettier --write app components lib next.config.ts playwright.config.ts tests README.md package.json tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "2.89.0",
+    "next": "^16.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0"
+  }
+}
