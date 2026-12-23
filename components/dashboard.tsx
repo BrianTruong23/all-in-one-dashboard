@@ -155,6 +155,11 @@ export default function Dashboard({
   const [openLinks, setOpenLinks] = useState<Link[]>([]);
   const [message, setMessage] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [popupCat, setPopupCat] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [moveId, setMoveId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editUrl, setEditUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [dataReady, setDataReady] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -697,6 +702,227 @@ export default function Dashboard({
     form.reset();
     dialog.current?.close();
     notify("Link added to your workspace.");
+  }
+
+  function openCategory(label: string) {
+    setCategory(label);
+    setEditId(null);
+    setMoveId(null);
+    setPopupCat(label === "All" ? null : label);
+  }
+
+  function openWindow(link: Link) {
+    setOpenLinks((current) =>
+      current.some((o) => o.id === link.id) ? current : [...current, link],
+    );
+  }
+
+  async function persistLinks(next: Link[]) {
+    if (!user) {
+      localStorage.setItem("alter-links", JSON.stringify(next));
+    }
+    setLinks(next);
+  }
+
+  async function removeLink(link: Link) {
+    if (!dataReady || busy) return;
+    if (!window.confirm(`Delete “${link.name}”?`)) return;
+    setBusy(true);
+    try {
+      if (user) {
+        const { error } = await getSupabase()!
+          .from("links")
+          .delete()
+          .eq("id", link.id);
+        if (error) throw new Error(error.message);
+      }
+      await persistLinks(links.filter((l) => l.id !== link.id));
+      notify(`“${link.name}” deleted.`);
+    } catch {
+      notify("Could not delete this link.");
+    }
+    setEditId(null);
+    setMoveId(null);
+    setBusy(false);
+  }
+
+  async function updateLink(link: Link, changes: Partial<Link>) {
+    if (!dataReady || busy) return;
+    if (changes.url !== undefined) {
+      try {
+        if (!["http:", "https:"].includes(new URL(changes.url).protocol))
+          throw new Error();
+      } catch {
+        return notify("Please enter a valid http or https URL.");
+      }
+    }
+    if (changes.name !== undefined && !changes.name.trim())
+      return notify("A link needs a name.");
+    const next = links.map((l) =>
+      l.id === link.id ? { ...l, ...changes } : l,
+    );
+    setBusy(true);
+    try {
+      if (user) {
+        const { error } = await getSupabase()!
+          .from("links")
+          .update(changes)
+          .eq("id", link.id);
+        if (error) throw new Error(error.message);
+      }
+      await persistLinks(next);
+    } catch {
+      notify("Could not update this link.");
+    }
+    setBusy(false);
+  }
+
+  function startEdit(link: Link) {
+    setMoveId(null);
+    setEditId(link.id);
+    setEditName(link.name);
+    setEditUrl(link.url);
+  }
+
+  async function saveEdit(link: Link) {
+    await updateLink(link, { name: editName.trim(), url: editUrl.trim() });
+    setEditId(null);
+  }
+
+  function LinkPopup() {
+    if (!popupCat) return null;
+    const row = categories.find((c) => c[1] === popupCat);
+    const emoji = row ? row[0] : "🔗";
+    const items = links.filter((l) => l.category === popupCat);
+    return (
+      <div
+        className="link-popup"
+        role="dialog"
+        aria-label={`${popupCat} links`}
+      >
+        <div className="link-popup-head">
+          <h3>
+            <span>{emoji}</span> {popupCat}
+          </h3>
+          <p>Edit, Move, Open, or Delete each link below.</p>
+          <button
+            className="link-popup-close"
+            onClick={() => {
+              setPopupCat(null);
+              setEditId(null);
+              setMoveId(null);
+            }}
+          >
+            × Close
+          </button>
+        </div>
+        {items.length === 0 ? (
+          <p className="link-popup-empty">
+            No links in {popupCat} yet. Use “+ Add link” to add one.
+          </p>
+        ) : (
+          <ul className="link-popup-list">
+            {items.map((l) => (
+              <li key={l.id}>
+                {editId === l.id ? (
+                  <div className="link-popup-edit">
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="Name"
+                      aria-label="Link name"
+                    />
+                    <input
+                      value={editUrl}
+                      onChange={(e) => setEditUrl(e.target.value)}
+                      placeholder="https://"
+                      aria-label="Link URL"
+                    />
+                    <div className="link-popup-actions">
+                      <button
+                        className="lp-open"
+                        disabled={busy}
+                        onClick={() => saveEdit(l)}
+                      >
+                        ✓ Save
+                      </button>
+                      <button onClick={() => setEditId(null)}>Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <a
+                      className="link-popup-name"
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => openWindow(l)}
+                    >
+                      {l.name}
+                    </a>
+                    <div className="link-popup-meta">
+                      {emoji} {l.category} · links
+                    </div>
+                    {moveId === l.id ? (
+                      <div className="link-popup-move">
+                        <select
+                          defaultValue={l.category}
+                          aria-label="Move to category"
+                          onChange={(e) => {
+                            updateLink(l, { category: e.target.value });
+                            setMoveId(null);
+                          }}
+                        >
+                          {categories
+                            .filter((c) => c[1] !== "All")
+                            .map(([, label]) => (
+                              <option key={label} value={label}>
+                                {label}
+                              </option>
+                            ))}
+                        </select>
+                        <button onClick={() => setMoveId(null)}>Cancel</button>
+                      </div>
+                    ) : (
+                      <div className="link-popup-actions">
+                        <button disabled={busy} onClick={() => startEdit(l)}>
+                          ✏️ Edit
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => {
+                            setEditId(null);
+                            setMoveId(l.id);
+                          }}
+                        >
+                          ⇄ Move
+                        </button>
+                        <a
+                          className="lp-open"
+                          href={l.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => openWindow(l)}
+                        >
+                          ↗ Open
+                        </a>
+                        <button
+                          className="lp-delete"
+                          disabled={busy}
+                          onClick={() => removeLink(l)}
+                        >
+                          🗑 Delete
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
   }
 
   async function uploadStatements(files: FileList | null) {
@@ -1679,13 +1905,14 @@ export default function Dashboard({
                       key={label}
                       className={`category ${category === label && category !== "All" ? "selected" : ""}`}
                       aria-pressed={category === label}
-                      onClick={() => setCategory(label)}
+                      onClick={() => openCategory(label)}
                     >
                       <span>{emoji}</span> {label}
                     </button>
                   ))}
                 </nav>
               </aside>
+              {LinkPopup()}
               <section className="calendar panel" aria-label="Calendar">
                 <div className="calendar-header">
                   <strong>
