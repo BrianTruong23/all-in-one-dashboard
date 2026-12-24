@@ -60,6 +60,41 @@ type Note = {
   day: string;
 };
 type Link = { id: string; name: string; url: string; category: string };
+// Default links seeded into a fresh workspace (preview localStorage AND a
+// signed-in Supabase account that has no links yet).
+const SAMPLE_LINKS: Link[] = [
+  { id: "sample-link-email-1", name: "Outlook", url: "https://outlook.live.com/", category: "Email" },
+  { id: "sample-link-accounting-1", name: "QuickBooks", url: "https://quickbooks.intuit.com/", category: "Accounting" },
+  { id: "sample-link-marketing-1", name: "LinkedIn", url: "https://www.linkedin.com/", category: "Marketing / Websites" },
+  { id: "sample-link-sales-1", name: "WhatsApp", url: "https://web.whatsapp.com/", category: "Sales & CRM" },
+  { id: "sample-link-sales-2", name: "Messenger", url: "https://www.messenger.com/", category: "Sales & CRM" },
+  { id: "sample-link-operations-1", name: "Google Drive", url: "https://drive.google.com/", category: "Operations" },
+  { id: "sample-link-bizpartners-1", name: "MoneyGram", url: "https://www.moneygram.com/", category: "Biz Partners" },
+  { id: "sample-link-payroll-1", name: "ADP", url: "https://www.adp.com/", category: "Payroll & HR Team" },
+  { id: "sample-link-insurance-1", name: "National General", url: "https://nationalgeneral.com/", category: "Insurance" },
+  { id: "sample-link-investors-1", name: "Get Access", url: "https://getaccess.com/", category: "Investors" },
+  { id: "sample-link-franchise-1", name: "WeFranch", url: "https://wefranch.com/", category: "Franchise" },
+  { id: "sample-link-taxes-1", name: "CDTFA", url: "https://www.cdtfa.ca.gov/", category: "Taxes" },
+  { id: "sample-link-book-1", name: "Amazon KDP", url: "https://kdp.amazon.com/", category: "Book" },
+  { id: "sample-link-videos-1", name: "YouTube", url: "https://www.youtube.com/", category: "Videos" },
+  { id: "sample-link-templates-1", name: "Google Docs", url: "https://docs.google.com/", category: "Templates" },
+  { id: "sample-link-research-1", name: "Muse — muse.ai", url: "https://muse.ai/", category: "Research" },
+  { id: "sample-link-medical-1", name: "Kaiser", url: "https://healthy.kaiserpermanente.org/", category: "Medical" },
+  { id: "sample-link-credit-1", name: "Credit One", url: "https://www.creditonebank.com/", category: "Credit Cards" },
+  { id: "sample-link-loans-1", name: "OneMain", url: "https://www.onemainfinancial.com/", category: "Loans" },
+  { id: "sample-link-bank-1", name: "Wells Fargo", url: "https://www.wellsfargo.com/", category: "Bank Accounts" },
+  { id: "sample-link-bills-1", name: "Spectrum", url: "https://www.spectrum.net/", category: "Bills" },
+  { id: "sample-link-legal-1", name: "LegalShield", url: "https://www.legalshield.com/", category: "Legal" },
+  { id: "sample-link-grants-1", name: "Grants.gov", url: "https://www.grants.gov/", category: "Grants & Funding" },
+  { id: "sample-link-home-1", name: "Public Storage", url: "https://www.publicstorage.com/", category: "Home" },
+  { id: "sample-link-car-1", name: "National General", url: "https://nationalgeneral.com/", category: "Car" },
+  { id: "sample-link-personal-1", name: "Google Calendar", url: "https://calendar.google.com/", category: "Personal" },
+  { id: "sample-link-speaker-1", name: "Slack", url: "https://slack.com/", category: "Speaker" },
+  { id: "sample-link-ai-1", name: "Muse — muse.ai", url: "https://muse.ai/", category: "AI Links" },
+  { id: "sample-link-ai-2", name: "ChatGPT", url: "https://chatgpt.com/", category: "AI Links" },
+  { id: "sample-link-ai-3", name: "Claude", url: "https://claude.ai/", category: "AI Links" },
+  { id: "sample-link-ai-4", name: "Grok", url: "https://grok.com/", category: "AI Links" },
+];
 type CalendarEvent = {
   id: string;
   summary?: string;
@@ -245,194 +280,7 @@ export default function Dashboard({
               ]),
           ),
         );
-        const defaultLinks: Link[] = [
-                {
-                  id: "sample-link-email-1",
-                  name: "Outlook",
-                  url: "https://outlook.live.com/",
-                  category: "Email",
-                },
-                {
-                  id: "sample-link-accounting-1",
-                  name: "QuickBooks",
-                  url: "https://quickbooks.intuit.com/",
-                  category: "Accounting",
-                },
-                {
-                  id: "sample-link-marketing-1",
-                  name: "LinkedIn",
-                  url: "https://www.linkedin.com/",
-                  category: "Marketing / Websites",
-                },
-                {
-                  id: "sample-link-sales-1",
-                  name: "WhatsApp",
-                  url: "https://web.whatsapp.com/",
-                  category: "Sales & CRM",
-                },
-                {
-                  id: "sample-link-sales-2",
-                  name: "Messenger",
-                  url: "https://www.messenger.com/",
-                  category: "Sales & CRM",
-                },
-                {
-                  id: "sample-link-operations-1",
-                  name: "Google Drive",
-                  url: "https://drive.google.com/",
-                  category: "Operations",
-                },
-                {
-                  id: "sample-link-bizpartners-1",
-                  name: "MoneyGram",
-                  url: "https://www.moneygram.com/",
-                  category: "Biz Partners",
-                },
-                {
-                  id: "sample-link-payroll-1",
-                  name: "ADP",
-                  url: "https://www.adp.com/",
-                  category: "Payroll & HR Team",
-                },
-                {
-                  id: "sample-link-insurance-1",
-                  name: "National General",
-                  url: "https://nationalgeneral.com/",
-                  category: "Insurance",
-                },
-                {
-                  id: "sample-link-investors-1",
-                  name: "Get Access",
-                  url: "https://getaccess.com/",
-                  category: "Investors",
-                },
-                {
-                  id: "sample-link-franchise-1",
-                  name: "WeFranch",
-                  url: "https://wefranch.com/",
-                  category: "Franchise",
-                },
-                {
-                  id: "sample-link-taxes-1",
-                  name: "CDTFA",
-                  url: "https://www.cdtfa.ca.gov/",
-                  category: "Taxes",
-                },
-                {
-                  id: "sample-link-book-1",
-                  name: "Amazon KDP",
-                  url: "https://kdp.amazon.com/",
-                  category: "Book",
-                },
-                {
-                  id: "sample-link-videos-1",
-                  name: "YouTube",
-                  url: "https://www.youtube.com/",
-                  category: "Videos",
-                },
-                {
-                  id: "sample-link-templates-1",
-                  name: "Google Docs",
-                  url: "https://docs.google.com/",
-                  category: "Templates",
-                },
-                {
-                  id: "sample-link-research-1",
-                  name: "Muse — muse.ai",
-                  url: "https://muse.ai/",
-                  category: "Research",
-                },
-                {
-                  id: "sample-link-medical-1",
-                  name: "Kaiser",
-                  url: "https://healthy.kaiserpermanente.org/",
-                  category: "Medical",
-                },
-                {
-                  id: "sample-link-credit-1",
-                  name: "Credit One",
-                  url: "https://www.creditonebank.com/",
-                  category: "Credit Cards",
-                },
-                {
-                  id: "sample-link-loans-1",
-                  name: "OneMain",
-                  url: "https://www.onemainfinancial.com/",
-                  category: "Loans",
-                },
-                {
-                  id: "sample-link-bank-1",
-                  name: "Wells Fargo",
-                  url: "https://www.wellsfargo.com/",
-                  category: "Bank Accounts",
-                },
-                {
-                  id: "sample-link-bills-1",
-                  name: "Spectrum",
-                  url: "https://www.spectrum.net/",
-                  category: "Bills",
-                },
-                {
-                  id: "sample-link-legal-1",
-                  name: "LegalShield",
-                  url: "https://www.legalshield.com/",
-                  category: "Legal",
-                },
-                {
-                  id: "sample-link-grants-1",
-                  name: "Grants.gov",
-                  url: "https://www.grants.gov/",
-                  category: "Grants & Funding",
-                },
-                {
-                  id: "sample-link-home-1",
-                  name: "Public Storage",
-                  url: "https://www.publicstorage.com/",
-                  category: "Home",
-                },
-                {
-                  id: "sample-link-car-1",
-                  name: "National General",
-                  url: "https://nationalgeneral.com/",
-                  category: "Car",
-                },
-                {
-                  id: "sample-link-personal-1",
-                  name: "Google Calendar",
-                  url: "https://calendar.google.com/",
-                  category: "Personal",
-                },
-                {
-                  id: "sample-link-speaker-1",
-                  name: "Slack",
-                  url: "https://slack.com/",
-                  category: "Speaker",
-                },
-                {
-                  id: "sample-link-ai-1",
-                  name: "Muse — muse.ai",
-                  url: "https://muse.ai/",
-                  category: "AI Links",
-                },
-                {
-                  id: "sample-link-ai-2",
-                  name: "ChatGPT",
-                  url: "https://chatgpt.com/",
-                  category: "AI Links",
-                },
-                {
-                  id: "sample-link-ai-3",
-                  name: "Claude",
-                  url: "https://claude.ai/",
-                  category: "AI Links",
-                },
-                {
-                  id: "sample-link-ai-4",
-                  name: "Grok",
-                  url: "https://grok.com/",
-                  category: "AI Links",
-                },
-        ];
+        const defaultLinks: Link[] = SAMPLE_LINKS;
         // Versioned seed: merge in any missing default links on first load of
         // this version, then respect the stored list (edits/deletes/reorders)
         // so returning visitors never need to clear localStorage to see links.
@@ -482,7 +330,34 @@ export default function Dashboard({
         );
       else {
         setNotes(n.data as Note[]);
-        setLinks(l.data as Link[]);
+        const existing = (l.data as Link[]) ?? [];
+        if (existing.length === 0) {
+          // First sign-in with an empty workspace: seed the default links into
+          // Supabase so this account shows the same starter set as preview mode.
+          // Drop the non-UUID sample ids (the DB generates uuids) and set the
+          // owner so the row-level-security check passes.
+          const seedRows = SAMPLE_LINKS.map(({ name, url, category }) => ({
+            name,
+            url,
+            category,
+            user_id: user.id,
+          }));
+          supabase
+            .from("links")
+            .insert(seedRows)
+            .select("id,name,url,category")
+            .then(({ data, error }) => {
+              if (cancelled) return;
+              if (error || !data) {
+                notify("Could not add starter links to your workspace.");
+                setLinks(existing);
+              } else {
+                setLinks(data as Link[]);
+              }
+            });
+        } else {
+          setLinks(existing);
+        }
         setDataReady(true);
       }
     });
