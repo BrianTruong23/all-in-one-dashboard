@@ -2949,6 +2949,13 @@ button:hover:not(:disabled) {
 .link-popup-list li {
   padding: 12px 0;
   border-bottom: 1px solid #f0ead7;
+  cursor: grab;
+}
+.link-popup-list li:active {
+  cursor: grabbing;
+}
+.link-popup-list li.lp-dragging {
+  opacity: 0.5;
 }
 .link-popup-list li:last-child {
   border-bottom: 0;

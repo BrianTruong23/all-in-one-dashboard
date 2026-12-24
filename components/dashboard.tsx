@@ -158,6 +158,7 @@ export default function Dashboard({
   const [popupCat, setPopupCat] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [moveId, setMoveId] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editUrl, setEditUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -244,10 +245,7 @@ export default function Dashboard({
               ]),
           ),
         );
-        setLinks(
-          JSON.parse(
-            localStorage.getItem("alter-links") ||
-              JSON.stringify([
+        const defaultLinks: Link[] = [
                 {
                   id: "sample-link-email-1",
                   name: "Outlook",
@@ -434,9 +432,33 @@ export default function Dashboard({
                   url: "https://grok.com/",
                   category: "AI Links",
                 },
-              ]),
-          ),
-        );
+        ];
+        // Versioned seed: merge in any missing default links on first load of
+        // this version, then respect the stored list (edits/deletes/reorders)
+        // so returning visitors never need to clear localStorage to see links.
+        const SEED_VERSION = "2";
+        let seededLinks: Link[] = defaultLinks;
+        try {
+          const raw = localStorage.getItem("alter-links");
+          const stored: Link[] = raw ? JSON.parse(raw) : [];
+          const seededVer = localStorage.getItem("alter-links-seed");
+          if (Array.isArray(stored) && seededVer === SEED_VERSION) {
+            seededLinks = stored;
+          } else {
+            const existingIds = new Set(
+              (Array.isArray(stored) ? stored : []).map((l) => l.id),
+            );
+            seededLinks = [
+              ...(Array.isArray(stored) ? stored : []),
+              ...defaultLinks.filter((d) => !existingIds.has(d.id)),
+            ];
+            localStorage.setItem("alter-links", JSON.stringify(seededLinks));
+            localStorage.setItem("alter-links-seed", SEED_VERSION);
+          }
+        } catch {
+          seededLinks = defaultLinks;
+        }
+        setLinks(seededLinks);
       } catch {
         notify("Preview data could not be loaded.");
       }
@@ -724,6 +746,18 @@ export default function Dashboard({
     setLinks(next);
   }
 
+  // Reorder a link within the full list by dropping it onto another link.
+  function reorderLinks(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    const arr = [...links];
+    const from = arr.findIndex((l) => l.id === fromId);
+    const to = arr.findIndex((l) => l.id === toId);
+    if (from < 0 || to < 0) return;
+    const [moved] = arr.splice(from, 1);
+    arr.splice(to, 0, moved);
+    persistLinks(arr);
+  }
+
   async function removeLink(link: Link) {
     if (!dataReady || busy) return;
     if (!window.confirm(`Delete “${link.name}”?`)) return;
@@ -804,7 +838,7 @@ export default function Dashboard({
           <h3>
             <span>{emoji}</span> {popupCat}
           </h3>
-          <p>Edit, Move, Open, or Delete each link below.</p>
+          <p>Drag a link to reorder. ✏️ Edit, ⇄ Move, ↗ Open, or 🗑 Delete each link below.</p>
           <button
             className="link-popup-close"
             onClick={() => {
@@ -823,7 +857,18 @@ export default function Dashboard({
         ) : (
           <ul className="link-popup-list">
             {items.map((l) => (
-              <li key={l.id}>
+              <li
+                key={l.id}
+                className={dragId === l.id ? "lp-dragging" : undefined}
+                draggable={editId !== l.id && moveId !== l.id}
+                onDragStart={() => setDragId(l.id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (dragId) reorderLinks(dragId, l.id);
+                  setDragId(null);
+                }}
+                onDragEnd={() => setDragId(null)}
+              >
                 {editId === l.id ? (
                   <div className="link-popup-edit">
                     <input
